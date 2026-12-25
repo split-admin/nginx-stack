@@ -1,19 +1,30 @@
-﻿client_max_body_size 50M;
+client_max_body_size 50M;
 # Proxy rules for backend microservices on edenahealth.ink
+# Resolver interno de Docker: permite recargar nginx aunque algún contenedor
+# todavía no esté levantado (se resuelve el nombre en cada petición).
+resolver 127.0.0.11 valid=10s ipv6=off;
+
 location /api/company/ {
-    proxy_pass http://company-services:9095;
+    set $upstream_company company-services:9095;
+    proxy_pass http://$upstream_company;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location /api/person/ {
-    proxy_pass http://ms-client-services:8081;
+    set $upstream_person ms-client-services:8081;
+    proxy_pass http://$upstream_person;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location ~^/(api_integration|ws) {
-    proxy_pass http://integration-service:9999;
+    set $upstream_integration integration-service:9999;
+    proxy_pass http://$upstream_integration;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -21,7 +32,8 @@ location ~^/(api_integration|ws) {
 }
 
 location ~^/api/integration_ia/(.*)$ {
-    proxy_pass http://integration-service:9999/api_integration/integration_ia/$1;
+    set $upstream_integration_ia integration-service:9999;
+    proxy_pass http://$upstream_integration_ia/api_integration/integration_ia/$1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -29,31 +41,46 @@ location ~^/api/integration_ia/(.*)$ {
 }
 
 location ~^/api/(auth|roles|usuarios|menus) {
-    proxy_pass http://login-services:9898;
+    set $upstream_login login-services:9898;
+    proxy_pass http://$upstream_login;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location ~^/api/(facturacion_electronica|monitor_facturacion_electronica|nota_credito|nota_debito) {
-    proxy_pass http://facturacion-services:8199;
+    set $upstream_facturacion facturacion-services:8199;
+    proxy_pass http://$upstream_facturacion;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location ~^/api/(orders|contabilidad|health|reportes-clinicos|rips|seguimiento) {
-    proxy_pass http://orders-services:8087;
+    set $upstream_orders orders-services:8087;
+    proxy_pass http://$upstream_orders;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location ~^/api/(parameters|modulos) {
-    proxy_pass http://parametros-services:10020;
+    set $upstream_parameters parametros-services:10020;
+    proxy_pass http://$upstream_parameters;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
 location ~^/api/(products|inventory) {
-    proxy_pass http://product-services:8084;
+    set $upstream_products product-services:8084;
+    proxy_pass http://$upstream_products;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
