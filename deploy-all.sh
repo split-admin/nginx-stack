@@ -39,11 +39,13 @@ set -euo pipefail
 # Configuración y CLI
 # ------------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# El script puede estar en backend/ o dentro de cualquiera de sus subrepos
-# (p. ej. backend/nginx-stack/deploy-all.sh al clonarse desde Git).
+# El script puede estar en backend/, en la raiz plana (/opt/edenahealth) o
+# dentro de un subrepo (p. ej. nginx-stack/deploy-all.sh en layout plano).
 if [[ -f "${SCRIPT_DIR}/packages-common/pom.xml" ]]; then
   BACKEND_DIR="${BACKEND_DIR:-${SCRIPT_DIR}}"
 elif [[ -f "${SCRIPT_DIR}/../packages-common/pom.xml" ]]; then
+  BACKEND_DIR="${BACKEND_DIR:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
+elif [[ -f "${SCRIPT_DIR}/../nginx-stack/docker-compose-prod.yml" && -f "${SCRIPT_DIR}/../client-services/.env" ]]; then
   BACKEND_DIR="${BACKEND_DIR:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 elif [[ -f "${SCRIPT_DIR}/backend/packages-common/pom.xml" ]]; then
   BACKEND_DIR="${BACKEND_DIR:-${SCRIPT_DIR}/backend}"
