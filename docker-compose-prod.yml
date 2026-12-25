@@ -54,6 +54,8 @@ services:
       - VIRTUAL_HOST=edenahealth.ink
       - VIRTUAL_PATH=/prometheus
       - VIRTUAL_PORT=9090
+      - LETSENCRYPT_HOST=edenahealth.ink
+      - LETSENCRYPT_EMAIL=pllsolutiontech@outlook.es
 
   grafana:
     image: grafana/grafana
@@ -67,6 +69,8 @@ services:
       - VIRTUAL_HOST=edenahealth.ink
       - VIRTUAL_PATH=/grafana
       - VIRTUAL_PORT=3000
+      - LETSENCRYPT_HOST=edenahealth.ink
+      - LETSENCRYPT_EMAIL=pllsolutiontech@outlook.es
     volumes:
       - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
       - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
