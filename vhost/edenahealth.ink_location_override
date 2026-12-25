@@ -1,9 +1,11 @@
 # Generado para enrutar "/" al frontend Angular (atlas-dev:80).
 # Reemplaza el location "/" de nginx-proxy; las reglas /api/* de
 # vhost/edenahealth.ink (regex) tienen prioridad sobre este prefijo.
-set $upstream_frontend atlas-dev:80;
-proxy_pass http://$upstream_frontend;
-proxy_set_header Host $host;
-proxy_set_header X-Real-IP $remote_addr;
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-proxy_set_header X-Forwarded-Proto $scheme;
+location / {
+    set $upstream_frontend atlas-dev:80;
+    proxy_pass http://$upstream_frontend;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
