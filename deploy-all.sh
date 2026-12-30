@@ -430,7 +430,11 @@ generate_deployment_files() {
     kc_internal="${KEYCLOAK_HOST:-http://keycloak:8080/auth}"
   fi
   kc_internal="${kc_internal%/}"
-  local kc_token="${kc_internal}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token"
+  # El token emitido por /api/auth/signin debe traer el issuer PUBLICo (https),
+  # porque ese mismo token se usa luego Bearer contra los microservicios.
+  # Llamar al endpoint interno http://keycloak:8080 con KC_HOSTNAME_STRICT_HTTPS=false
+  # hace que Keycloak emita iss=http://... y Spring rechace el JWT.
+  local kc_token="${kc_public}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token"
   [[ -n "$kc_internal" ]] || die "No se pudo determinar KEYCLOAK_HOST"
 
   local client_id="${CLIENT_ID:-$(env_get "$ref_env" CLIENT_ID)}"
@@ -521,7 +525,7 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: \${KEYCLOAK_ADMIN_PASSWORD}
       KC_HOSTNAME: \${DOMAIN}
       KC_HOSTNAME_STRICT: "false"
-      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "true"
       KC_PROXY: edge
       KC_HTTP_ENABLED: "true"
       KC_HTTP_RELATIVE_PATH: /auth
