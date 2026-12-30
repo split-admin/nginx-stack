@@ -5,6 +5,9 @@
 
 scrape_configs:
   - job_name: prometheus
+    # Con --web.route-prefix=/prometheus/ el endpoint de métricas propias
+    # se sirve bajo /prometheus/metrics (no en /metrics).
+    metrics_path: /prometheus/metrics
     static_configs:
       - targets: ["prometheus:9090"]
 
