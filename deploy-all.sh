@@ -671,7 +671,7 @@ start_managed_keycloak() {
   log "Levantando Keycloak para https://${DOMAIN}/auth..."
   docker compose --env-file "${DEPLOY_ENV_FILE}" \
     -f "${BACKEND_DIR}/signes-keycloak/docker-compose.yml" \
-    -f "${KC_OVERRIDE_FILE}" up -d --remove-orphans
+    -f "${KC_OVERRIDE_FILE}" up -d --force-recreate --remove-orphans
   ok "Keycloak iniciado (contenedor keycloak)"
 }
 
