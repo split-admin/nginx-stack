@@ -789,6 +789,28 @@ bootstrap_keycloak() {
       -s 'config."id.token.claim"=false' >/dev/null
   fi
 
+  # Workaround del bug del Admin Console de Keycloak 21.1.1 (#19883):
+  # LogoutPanel.tsx llama .startsWith() sobre post.logout.redirect.uris cuando
+  # el atributo está undefined y eso bloquea el botón Save de todos los clientes.
+  # Asegurar que TODOS los clientes (incluido admin-cli en master) tengan el
+  # atributo definido, conservando el resto de sus atributos.
+  local realm cid attrs
+  for realm in "${KEYCLOAK_REALM}" master; do
+    while IFS= read -r cid; do
+      [[ -n "$cid" ]] || continue
+      attrs="$("${kcadm[@]}" get "clients/${cid}" -r "$realm" --fields attributes --format json 2>/dev/null || true)"
+      if ! grep -q '"post\.logout\.redirect\.uris"' <<<"$attrs"; then
+        if command -v jq >/dev/null 2>&1 && [[ -n "$attrs" ]]; then
+          attrs="$(jq -c '. + {"post.logout.redirect.uris": "+"}' <<<"$attrs")"
+        else
+          attrs='{"post.logout.redirect.uris":"+"}'
+        fi
+        "${kcadm[@]}" update "clients/${cid}" -r "$realm" \
+          -s "attributes=${attrs}" >/dev/null 2>&1 || true
+      fi
+    done < <("${kcadm[@]}" get clients -r "$realm" --fields id --format csv --noquotes 2>/dev/null | tr -d '\r')
+  done
+
   # Alinear CLIENT_SECRET con el valor real del cliente en Keycloak (el repo trae
   # secretos contradictorios entre client-services y el resto de módulos).
   local kc_secret
